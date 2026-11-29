@@ -13,6 +13,7 @@ const ok = (msg) => console.log(`  ✔ ${msg}`);
 const fail = (msg) => { console.error(`  ✘ ${msg}`); process.exitCode = 1; };
 
 async function run(name, ctxOpts) {
+  let estimates = 0;
   console.log(`\n▶ ${name}`);
   const browser = await chromium.launch();
   const ctx = await browser.newContext(ctxOpts);
@@ -58,6 +59,7 @@ async function run(name, ctxOpts) {
   for (let i = 0; i < 8; i++) {
     if (await page.$('.chrono-item')) { for (const it of await page.$$('.chrono-item')) await it.click(); await page.click('text=Check order'); }
     else if (await page.$('.svgmap')) { await page.click('text=Can’t tap the map? Choose from a list'); await page.click('.answer >> nth=0'); }
+    else if (await page.$('.estimate')) { await page.fill('.estimate input[type=range]', '700'); await page.click('text=Lock in my guess'); estimates++; }
     else await page.click('.answer >> nth=0');
     await page.waitForSelector('.feedback');
     await page.click('.feedback .btn');
@@ -79,11 +81,12 @@ async function run(name, ctxOpts) {
   while (await page.$('.question-card')) {
     if (await page.$('.chrono-item')) { for (const it of await page.$$('.chrono-item')) await it.click(); await page.click('text=Check order'); }
     else if (await page.$('.svgmap')) { await page.click('text=Can’t tap the map? Choose from a list'); await page.click('.answer >> nth=0'); }
+    else if (await page.$('.estimate')) { await page.fill('.estimate input[type=range]', '700'); await page.click('text=Lock in my guess'); estimates++; }
     else await page.click('.answer >> nth=0');
     await page.waitForSelector('.feedback');
     await page.click('.feedback .btn');
   }
-  ok('stage quiz played offline');
+  ok(`stage quiz played offline${estimates ? ` (incl. ${estimates} estimation question(s))` : ''}`);
   // Duel on one phone, still offline, with the route's questions: the profile + one added player.
   await page.click('text=Duel on this phone');
   await page.fill('input[aria-label="Another player’s first name"]', 'Ana');
@@ -127,6 +130,20 @@ async function run(name, ctxOpts) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.topbar .pill.gold');
   (await page.textContent('.topbar .pill.gold')) === xp ? ok('progress persisted (IndexedDB)') : fail('progress lost after reload');
+
+  // Estimation quiz (offline): slider answers, scored by closeness, the true value is shown after.
+  await page.goto(`${BASE}#/quiz/estimate`);
+  await page.waitForSelector('.estimate input[type=range]');
+  let eq = 0, shown = 0;
+  while (await page.$('.question-card')) {
+    await page.fill('.estimate input[type=range]', String(200 + eq * 120));
+    await page.click('text=Lock in my guess');
+    await page.waitForSelector('.estimate-result');
+    if (await page.$('.estimate-truth')) shown++;
+    await page.click('.feedback .btn'); eq++;
+    if (eq > 8) break;
+  }
+  eq === 6 && shown === 6 && (await page.$('.big-score')) ? ok('estimation quiz played offline (6 slider questions, true value shown)') : fail(`estimation quiz: ${eq} questions, ${shown} truths shown`);
 
   // Road bingo (offline): a 3×3 train card, tick the first row → Bingo!
   await page.goto(`${BASE}#/bingo`);

@@ -9,7 +9,8 @@ import { shuffle } from '../game/rng';
 import type { Mood } from '../game/mascot';
 import { wikiSummary } from '../transport/wiki';
 import { photoUrl, useLandmarkPhotos } from '../data/photos';
-import { fwd, t } from '../i18n';
+import { fmtNum, fwd, t, type Key } from '../i18n';
+import { estimateTier, sliderToValue, SLIDER_STEPS, tierCorrect, valueToSlider, type EstimateTier } from '../game/estimate';
 import { capitalName, countryName, formatYearL, subregionLabel } from '../i18n/content';
 import { play } from '../game/sfx';
 
@@ -92,6 +93,7 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
         <div style={{ marginTop: 14 }}>
           {q.kind === 'chronology' ? <Chronology q={q} done={done} onSubmit={(ok) => settle(ok)} />
             : q.kind === 'mapfind' ? <MapFind q={q} done={done} onAnswer={(ok) => settle(ok)} />
+            : q.kind === 'estimate' && q.estimate ? <EstimateSlider key={q.id + i} q={q} done={done} onSubmit={(ok) => settle(ok)} />
             : <Choices q={q} picked={picked} done={done} tried={tried} onPick={(k, ratio) => {
               if (learn && k !== q.answer) { setTried((x) => [...x, k]); play('wrong'); setMood('wrong'); setNonce((n) => n + 1); return; }
               setPicked(k); settle(k === q.answer, ratio);
@@ -115,7 +117,7 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
 }
 
 function kindIcon(q: Question) {
-  return ({ mapfind: '📍', chronology: '⏳', monument: '🏛️', truefalse: '⚖️', capital: '🏙️', observation: '👀', history: '📜' } as Record<string, string>)[q.kind] ?? '❓';
+  return ({ estimate: '🎚️', mapfind: '📍', chronology: '⏳', monument: '🏛️', truefalse: '⚖️', capital: '🏙️', observation: '👀', history: '📜' } as Record<string, string>)[q.kind] ?? '❓';
 }
 
 // ------------------------------------------------------------------ choices
@@ -168,6 +170,44 @@ function MonumentVisual({ q, done }: { q: Question; done: boolean }) {
         : <p className="small photo-credit">{t('quiz.photoCredit')}</p>)}
     </div>
   );
+}
+
+// ------------------------------------------------------------------ estimate (slider)
+/** “How much?” — a slider (linear or logarithmic); the score depends on how close you get. */
+function EstimateSlider({ q, done, onSubmit }: { q: Question; done: boolean; onSubmit: (ok: boolean) => void }) {
+  const e = q.estimate!;
+  const [pos, setPos] = useState(SLIDER_STEPS / 2);
+  const [tier, setTier] = useState<EstimateTier | null>(null);
+  const guess = sliderToValue(e, pos);
+  const submit = () => { const tr = estimateTier(e, guess); setTier(tr); onSubmit(tierCorrect(tr)); };
+  const truthPos = valueToSlider(e, e.value);
+  return (
+    <div className="estimate">
+      <output className="estimate-value" aria-live="polite">{formatEstimate(e, guess)}</output>
+      <div className="estimate-track">
+        <input type="range" min={0} max={SLIDER_STEPS} step={1} value={pos} disabled={done} onChange={(ev) => setPos(Number(ev.target.value))}
+          aria-label={q.prompt} aria-valuetext={formatEstimate(e, guess)} />
+        {done && <i className="estimate-truth" style={{ insetInlineStart: `${(100 * truthPos) / SLIDER_STEPS}%` }} aria-hidden="true" />}
+      </div>
+      <div className="row spread small" style={{ color: 'var(--ink-2)' }}><span>{formatEstimate(e, e.min)}</span><span>{formatEstimate(e, e.max)}</span></div>
+      {!done && <button className="btn block blue" onClick={submit}>{t('est.submit')}</button>}
+      {done && tier && (
+        <p className="estimate-result" role="status">
+          {t(`est.tier.${tier}` as Key)} — {t('est.truth', { v: formatEstimate(e, e.value) })}{e.estimated ? ` (${t('est.estimated')})` : ''}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function formatEstimate(e: NonNullable<Question['estimate']>, v: number): string {
+  switch (e.unit) {
+    case 'year': return formatYearL(Math.round(v));
+    case 'km': return `${fmtNum(v)} km`;
+    case 'km2': return `${fmtNum(v)} km²`;
+    case 'm': return `${fmtNum(v)} m`;
+    case 'people': return t('est.people', { n: fmtNum(v) });
+  }
 }
 
 // ------------------------------------------------------------------ timer

@@ -8,6 +8,7 @@ import { cityName, journeyStop, capitalName, capitalsList, countryName, curatedQ
 import { type Rng, pick, shuffle, weightedPick } from './rng';
 import { legendFor } from '../content/legendary';
 import { featureName } from './nature';
+import { rangeAround } from './estimate';
 import { DOMAIN_CATEGORIES, type Domain } from '../content/knowledge';
 import { legendQuestion } from '../i18n/content';
 
@@ -545,7 +546,77 @@ const genMath: Gen = (_d, rnd) => {
     answer: opts.indexOf(answer), explanation };
 };
 
+// ------------------------------------------------------------------ estimation (slider) questions
+const est = (id: string, category: Question['category'], prompt: string, explanation: string, e: Question['estimate'], source: Question['source'], countries?: string[]): Question =>
+  ({ id, kind: 'estimate', category, difficulty: 2, prompt, explanation, estimate: e, source, countries });
+const REL: [number, number, number] = [0.05, 0.2, 0.5];
+
+/** Area of a country (mledoze/countries), on a log slider. */
+const estArea: Gen = (data, rnd, focus) => {
+  const ok = (c: Country) => eligible(c) && c.area >= 1000;
+  const c = focus && ok(focus) ? focus : pick(data.countries.filter(ok), rnd);
+  const value = Math.round(c.area);
+  return est(`est-area-${c.iso3}`, 'geography', tc('gen.est.area.q', 'Estimate: what is the area of {country}?', { country: cn(c) }),
+    tc('gen.est.area.e', '{country} covers {area} km².', { country: cn(c), area: fmtNum(value) }),
+    { value, ...rangeAround(value, rnd, true), unit: 'km2', log: true, tol: REL }, { label: 'mledoze/countries', url: 'https://github.com/mledoze/countries' }, [c.iso3]);
+};
+
+/** Year of a dated event (hand-checked timeline; approximate dates are left out). */
+const estYear: Gen = (_data, rnd, focus) => {
+  const ok = EVENTS.filter((e) => e.year >= 500 && !/\(c\.\)/.test(e.label));
+  const local = focus ? ok.filter((e) => e.tags?.includes(focus.iso3)) : [];
+  const e = pick(local.length ? local : ok, rnd);
+  const now = new Date().getFullYear();
+  const min = Math.max(400, e.year - 40 - Math.round(rnd() * 200)), max = Math.min(now, e.year + 40 + Math.round(rnd() * 200));
+  return est(`est-year-${e.wiki}`, 'history', tc('gen.est.year.q', 'In which year? {event}', { event: eventLabel(e) }),
+    tc('gen.est.year.e', '{event}: {year}.', { event: eventLabel(e), year: String(e.year) }),
+    { value: e.year, min, max, unit: 'year', tol: [2, 10, 40], abs: true }, W(e.wiki), e.tags);
+};
+
+/** Crow-flies distance between the first and last stop of the trip (computed from coordinates). */
+const rEstDist: Gen = (_d, rnd, _f, route) => {
+  if (!route || route.explore || route.distanceKm < 30) return null;
+  const value = Math.round(route.distanceKm);
+  const from = placeName(route.from, route), to = placeName(route.to, route);
+  return est(`r-est-dist-${route.from.name}-${route.to.name}`, 'geography', tc('gen.est.dist.q', 'Estimate: how far is it from {from} to {to} as the crow flies?', { from, to }),
+    tc('gen.est.dist.e', 'As the crow flies, {from} → {to} is {km} km (great-circle distance).', { from, to, km: fmtNum(value) }),
+    { value, ...rangeAround(value, rnd, false, 0), unit: 'km', tol: REL }, { label: 'GeoNames', url: 'https://www.geonames.org/' }, routeIsos(route));
+};
+
+/** Height of a summit near the route (Natural Earth). */
+const rEstPeak: Gen = (_d, rnd, _f, route) => {
+  if (!route || route.explore || !route.nature.peaks.length) return null;
+  const p = pick(route.nature.peaks, rnd);
+  const name = featureName(p);
+  return est(`r-est-peak-${p.name}`, 'nature', tc('gen.est.peak.q', 'Estimate: how high is {name}?', { name }),
+    tc('gen.est.peak.e', '{name} rises to {m} m.', { name, m: fmtNum(p.elevation) }),
+    { value: p.elevation, ...rangeAround(p.elevation, rnd, false, 0), unit: 'm', tol: REL }, NE_SRC, routeIsos(route));
+};
+
+/** Population of a town on the route (GeoNames), on a log slider with a wide tolerance. */
+const rEstPop: Gen = (_d, rnd, _f, route) => {
+  if (!route || route.explore) return null;
+  const towns = route.places.filter((p) => !p.stop && p.pop >= 100000);
+  if (!towns.length) return null;
+  const p = pick(towns, rnd);
+  const name = placeName(p, route);
+  return est(`r-est-pop-${p.name}`, 'geography', tc('gen.est.pop.q', 'Estimate: how many people live in {place}?', { place: name }),
+    tc('gen.est.pop.e', 'About {n} inhabitants, according to GeoNames.', { n: fmtNum(Number(p.pop.toPrecision(2))) }),
+    { value: p.pop, ...rangeAround(p.pop, rnd, true, 1000), unit: 'people', log: true, tol: [0.1, 0.3, 1] }, { label: 'GeoNames', url: 'https://www.geonames.org/' }, routeIsos(route));
+};
+
+/** Distance left to the destination, from the ESTIMATED position — said so, with a wide tolerance. */
+const rEstLeft: Gen = (_d, rnd, _f, route) => {
+  if (!route || route.explore || route.progress === undefined || route.progress < 0.05 || route.progress > 0.85 || route.pathKm < 50) return null;
+  const value = Math.round(route.pathKm * (1 - route.progress));
+  const to = placeName(route.to, route);
+  return est(`r-est-left-${Math.round(route.progress * 20)}`, 'transport', tc('gen.est.left.q', 'Estimate: how many km are left to {to}?', { to }),
+    tc('gen.est.left.e', 'About {km} km are left along the route — an estimate, from our estimated position.', { km: fmtNum(value) }),
+    { value, ...rangeAround(value, rnd, false, 0), unit: 'km', tol: [0.1, 0.25, 0.6], estimated: true }, { label: 'GeoNames · route geometry', url: 'https://www.geonames.org/' }, routeIsos(route));
+};
+
 export const GENERATORS: Record<string, Gen> = {
+  estArea, estYear, rEstDist, rEstPeak, rEstPop, rEstLeft,
   knowledge: genKnowledge, math: genMath, rRiver, rRegion, rPeak, rAi, rLegend, rWiki, rOrder, rOnRoute, rLargest, rDistance, rDirection, rCountryOf, rNextCountry, rLandmarkNear,
   curated: genCurated, capital: genCapital, capitalReverse: genCapitalReverse, flag: genFlag, border: genBorderTF,
   landlocked: genLandlocked, area: genArea, region: genRegion, mapfind: genMapFind, currency: genCurrency,
@@ -556,11 +627,13 @@ export const GENERATORS: Record<string, Gen> = {
 export const ROUTE_WEIGHTS: Partial<Record<keyof typeof GENERATORS, number>> = {
   rLegend: 6, rAi: 1.5, rWiki: 1.8, rRiver: 1.2, rRegion: 1, rPeak: 1, rOrder: 2, rOnRoute: 2, rLargest: 1.2, rDistance: 0.8, rDirection: 0.7, rCountryOf: 1, rNextCountry: 1, rLandmarkNear: 1.6,
   monument: 1.4, landmarkCountry: 0.6, curated: 1.4, capital: 0.6, currency: 0.4, flag: 0.4, mapfind: 0.5, border: 0.3, chronology: 0.4,
+  rEstDist: 0.7, rEstPeak: 0.5, rEstPop: 0.5, rEstLeft: 0.5,
 };
 
 const DEFAULT_WEIGHTS: Partial<Record<keyof typeof GENERATORS, number>> = {
   curated: 3, capital: 2, capitalReverse: 1, flag: 1.2, border: 1, landlocked: 0.5, area: 1, region: 0.5,
   mapfind: 1.3, currency: 0.6, landmarkCountry: 1, monument: 1.5, chronology: 0.7,
+  estArea: 0.7, estYear: 0.6,
 };
 
 export const BLITZ_WEIGHTS: Partial<Record<keyof typeof GENERATORS, number>> = { capital: 3, flag: 2, capitalReverse: 1, landlocked: 1, border: 1 };
@@ -650,6 +723,11 @@ export function validateQuestion(q: Question): string[] {
     else if (q.order.some((e, i) => i && e.year < q.order![i - 1].year)) errs.push('chronology not sorted');
   } else if (q.kind === 'mapfind') {
     if (!q.targetNum) errs.push('mapfind needs targetNum');
+  } else if (q.kind === 'estimate') {
+    const e = q.estimate;
+    if (!e) errs.push('estimate needs a value');
+    else if (!(e.min < e.value && e.value < e.max) || !Number.isFinite(e.value)) errs.push('estimate value outside its slider range');
+    if (!q.source) errs.push('estimate needs a source');
   } else {
     if (!q.options || q.options.length < 2) errs.push('needs options');
     else {
