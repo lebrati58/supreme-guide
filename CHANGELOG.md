@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0 — 2026-11-29
+### Added
+- **🎚️ Estimation questions** — “How far? How high? How many? In which year?” answered with a slider (logarithmic for areas and populations) and scored by closeness: 🎯 bull's-eye, 👍 very close (both count as right), 🙂 right order of magnitude, ❌ quite far; the true value is then marked on the slider. Only verified data: country areas (mledoze/countries), years of the hand-checked timeline (approximate dates left out), and on a trip the crow-flies distance between the first and last stop, the height of summits near the route (Natural Earth), the population of towns on the route (GeoNames, wide tolerance) and the km left to the destination — always said to be an estimate, from the estimated position. The slider range never gives the answer away (it isn't centred on it).
+- Mixed into quizzes (about 1 question in 8, more on trips) and as a dedicated **“How much, do you think?”** quiz in Play. Not used in live games, duels or learn mode (they need multiple choice).
+
 ## 1.16.0 — 2026-11-26
 ### Added
 - **🎯 Road bingo** (Play, and on every trip): a 3×3 or 4×4 card of things to spot through the window, by transport mode — cows and tunnels by car, another train and vineyards by train, clouds below and snowy mountains by plane, dolphins and harbours at sea, fountains and street musicians on foot (66 items, in the 10 languages). Tap a picture when you see it (its name is read aloud); a full row, column or diagonal = **Bingo!**, a full card too. On a trip, up to 3 gold cells are about the actual route (rivers, summits with their side, borders, landmarks) and unlock as you get close. Several players, each with their own card, on one phone; the driver never plays. Modest XP for profiles. Cards are kept if you leave the screen. Fully offline.

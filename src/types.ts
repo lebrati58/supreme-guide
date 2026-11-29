@@ -31,7 +31,19 @@ export interface City {
 export type Category = 'geography' | 'capitals' | 'history' | 'culture' | 'landmarks' | 'transport' | 'nature' | 'flags' | 'science' | 'biology' | 'math' | 'philosophy';
 export type QuestionKind =
   | 'mcq' | 'truefalse' | 'mapfind' | 'monument' | 'chronology'
-  | 'capital' | 'blitz' | 'history' | 'observation' | 'surprise';
+  | 'capital' | 'blitz' | 'history' | 'observation' | 'surprise' | 'estimate';
+
+export type EstimateUnit = 'km' | 'km2' | 'm' | 'people' | 'year';
+/** “How much?” question answered with a slider; scored by closeness (see game/estimate.ts). */
+export interface Estimate {
+  value: number; min: number; max: number; unit: EstimateUnit;
+  /** Logarithmic slider (populations, areas). */
+  log?: boolean;
+  /** Tolerances for 🎯 / 👍 / 🙂: relative (0.05 = 5 %), or absolute when `abs` (years). */
+  tol: [number, number, number]; abs?: boolean;
+  /** The value is itself an estimate (e.g. distance left from an estimated position). */
+  estimated?: boolean;
+}
 export type Difficulty = 1 | 2 | 3;
 
 export interface Source { label: string; url: string }
@@ -61,6 +73,7 @@ export interface Question {
   /** “Photo only” variant: the text clue is hidden. */
   photoOnly?: boolean;
   clue?: string;
+  estimate?: Estimate;
   timeLimit?: number;
   bonus?: boolean;
   /** General-knowledge filler on a trip whose route offers too little material. */

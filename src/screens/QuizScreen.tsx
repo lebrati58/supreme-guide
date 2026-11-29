@@ -53,6 +53,7 @@ export default function QuizScreen({ type, query }: { type: string; query: URLSe
           .map((q) => ({ ...q, id: `photo-${q.landmark}`, photoOnly: true, difficulty: 3 as const }));
         return { title: t('qs.photos'), qs };
       }
+      case 'estimate': return { title: t('qs.estimate'), qs: buildSession(game, { count: 6, rnd: seedRandom, weights: { estArea: 1, estYear: 1 } }) };
       case 'landmarks': return { title: t('qs.landmarks'), qs: buildSession(game, { count: 8, rnd: seedRandom, weights: { monument: 2, landmarkCountry: 1 } }) };
       case 'friend': {
         const seed = query.get('seed') ?? 'x';
