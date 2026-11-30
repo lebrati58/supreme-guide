@@ -131,6 +131,16 @@ async function run(name, ctxOpts) {
   await page.waitForSelector('.topbar .pill.gold');
   (await page.textContent('.topbar .pill.gold')) === xp ? ok('progress persisted (IndexedDB)') : fail('progress lost after reload');
 
+  // Play screen: 6 games up front, the 10 others behind “More games” — none lost.
+  await page.goto(`${BASE}#/play`);
+  await page.waitForSelector('text=More games');
+  const front = await page.$$eval('.page > .grid a.tile', (as) => as.map((a) => a.getAttribute('href')).filter((h) => !h.includes('/quiz/tour')));
+  await page.click('text=More games');
+  const all = await page.$$eval('.page > .grid a.tile', (as) => as.map((a) => a.getAttribute('href')).filter((h) => !h.includes('/quiz/tour')));
+  const expected = ['daily', 'quick', 'estimate', 'blitz', 'map', 'timeline', 'landmarks', 'photos', 'topics', 'survival', 'review', 'learn'].map((x) => `#/quiz/${x}`).concat(['#/kids', '#/bingo', '#/duel', '#/live']);
+  front.length === 6 && expected.every((h) => all.includes(h)) ? ok('play screen: 6 games up front, all 16 behind “More games”') : fail(`play screen: front ${front.length}, missing ${expected.filter((h) => !all.includes(h))}`);
+  await page.click('text=Fewer games');
+
   // Estimation quiz (offline): slider answers, scored by closeness, the true value is shown after.
   await page.goto(`${BASE}#/quiz/estimate`);
   await page.waitForSelector('.estimate input[type=range]');
