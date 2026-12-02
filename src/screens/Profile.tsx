@@ -1,3 +1,4 @@
+import { AVATARS } from '../game/progression';
 import { LANDMARKS } from '../content/landmarks';
 import { useLandmarkPhotos } from '../data/photos';
 import { InterestPicker } from '../components/Interests';
@@ -12,7 +13,6 @@ import { XPBar, Modal } from '../components/Bits';
 import { LanguageList } from '../components/LanguagePicker';
 import { play, setSfxOptions } from '../game/sfx';
 
-const AVATARS = ['🧭', '🧳', '🦊', '🐼', '🐯', '🦁', '🐨', '🐧', '🦄', '🚀', '⚽', '🎨'];
 
 export default function Profile({ install }: { install: { canInstall: boolean; prompt: () => void; installed: boolean } }) {
   const { profile, profiles, switchProfile, createProfile, removeProfile, update, online, toast } = useApp();

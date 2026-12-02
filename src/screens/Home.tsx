@@ -1,3 +1,4 @@
+import { Onboarding } from '../components/Onboarding';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state';
 import { Logo } from '../components/Brand';
@@ -37,6 +38,7 @@ export default function Home() {
 
   return (
     <div className="page stack">
+      <Onboarding />
       <section className="hero">
         <div className="clouds" aria-hidden="true"><i style={{ top: '8%', animationDuration: '60s' }}>☁️</i><i style={{ top: '55%', animationDuration: '85s', animationDelay: '-30s' }}>☁️</i></div>
         <Logo />

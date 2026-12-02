@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.0 — 2026-12-02
+### Added
+- **👋 First launch in 3 questions**: a brand-new player is welcomed by the mascot — first name and avatar, age (under 8 turns on Little travellers, read aloud), then “Travelling soon?” → prepare a trip, or play straight away. Big buttons, skippable (“Later”), shown only once and never to existing players. Everything stays editable in Profile.
+
 ## 1.17.1 — 2026-11-30
 ### Changed
 - **🧹 A simpler Play screen**: 6 games up front in two blocks — 🙋 On your own (daily challenge, quick quiz, “How much, do you think?”) and 👨‍👩‍👧 Together (duel on one phone, road bingo, live) — and the 10 others behind one **➕ More games** button (remembered on this phone). Kid profiles see Little travellers first, everything else behind “More games”. No game was removed.
