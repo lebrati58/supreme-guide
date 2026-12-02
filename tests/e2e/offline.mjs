@@ -28,6 +28,25 @@ async function run(name, ctxOpts) {
   await page.waitForSelector('.hero-logo img');
   const logoOk = await page.$eval('.hero-logo img', (i) => i.complete && i.naturalWidth > 0);
   logoOk ? ok('official logo renders') : fail('logo image missing');
+  // First launch: 3 questions (mobile plays them, desktop skips with “Later”); shown only once.
+  await page.waitForSelector('text=What is your name?', { timeout: 8000 }).then(() => ok('first-launch questions shown to a new player'), () => fail('first-launch questions missing'));
+  if (name === 'mobile') {
+    await page.fill('input[aria-label="Your first name"]', 'Lea');
+    await page.click('.modal .chip >> nth=2');
+    await page.click('text=Next');
+    await page.click('text=8 or older');
+    await page.click('text=Not now, I want to play');
+    await page.waitForSelector('.question-card', { timeout: 10000 });
+    ok('first launch: name, avatar, age, then straight into a quick quiz');
+    await page.goto(`${BASE}#/profile`);
+    (await page.inputValue('#nm')) === 'Lea' ? ok('first launch saved the name') : fail('first launch did not save the name');
+    await page.goto(BASE);
+  } else {
+    await page.click('text=Later');
+  }
+  await page.waitForSelector('.hero-logo img');
+  await page.waitForTimeout(600);
+  (await page.$('text=What is your name?')) ? fail('first-launch questions shown twice') : ok('first-launch questions not shown again');
   await page.waitForTimeout(1500); // let animations move (the logo orbit rotates)
   const overflow = await page.evaluate(() => {
     const W = document.documentElement.clientWidth;

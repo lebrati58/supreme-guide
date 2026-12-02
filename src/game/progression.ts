@@ -29,6 +29,9 @@ export interface Profile {
   stickers?: string[];
 }
 
+/** Profile avatars (also offered at first launch). */
+export const AVATARS = ['🧭', '🧳', '🦊', '🐼', '🐯', '🦁', '🐨', '🐧', '🦄', '🚀', '⚽', '🎨'];
+
 export const MAX_MISTAKES = 40;
 /** Keep a wrong answer for “Review my mistakes”; forget it when answered right. */
 export function trackMistake(p: Profile, q: Question, correct: boolean) {
