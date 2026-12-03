@@ -183,6 +183,13 @@ async function run(name, ctxOpts) {
   (await page.isVisible('text=Bingo! Well spotted')) && (await page.$$('.bingo-cell.on')).length === 3 ? ok('road bingo: a full row gives Bingo! (offline)') : fail('road bingo did not detect the line');
   await shot('bingo');
 
+  // “Show the game to someone”: the QR code is made on the phone, so it works offline.
+  await page.goto(`${BASE}#/profile`);
+  await page.click('text=Show the game to someone');
+  await page.waitForSelector('img[alt="QR code of the Supreme Guide game"]', { timeout: 10000 })
+    .then(() => ok('share-the-game QR code made offline'), () => fail('share-the-game QR code missing offline'));
+  await page.click('.modal-back .btn.ghost');
+
   // Night mode (offline): forced on, then forced off, from the Profile.
   await page.goto(`${BASE}#/profile`);
   const themeIs = (v) => page.waitForFunction((x) => document.documentElement.dataset.theme === x, v, { timeout: 5000 }).then(() => v, () => 'timeout');

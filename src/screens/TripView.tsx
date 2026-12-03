@@ -1,4 +1,5 @@
 import Duel from './Duel';
+import { ShareApp } from '../components/ShareApp';
 import { Bingo } from '../components/Bingo';
 import { routeCells } from '../game/bingo';
 import { buildMemoryQuiz } from '../game/memory';
@@ -418,6 +419,7 @@ export default function TripView({ id }: { id: string }) {
             <button className="btn big blue" disabled={locked} onClick={() => startQuiz()}>🎯 {done ? t('trip.nextStage') : t('trip.playStage')}</button>
             {!trip.completedAt && <button className="btn" disabled={locked} onClick={() => { setBingo(true); scrollStage(); }}>🎯 {t('bingo.tripBtn')}</button>}
             <button className="btn" disabled={locked} onClick={() => { setDuel(true); setTimeout(() => document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}>🛋️ {t('duel.tripBtn')}</button>
+            {trip.completedAt && <ShareApp className="btn ghost small" />}
             {trip.completedAt && memoryQuestions.length > 0 && (
               <div className="stack memory-box">
                 <b>🧳 {t('mem.title')}</b>
