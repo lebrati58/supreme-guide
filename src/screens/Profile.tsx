@@ -1,3 +1,4 @@
+import { ShareApp } from '../components/ShareApp';
 import { AVATARS } from '../game/progression';
 import { LANDMARKS } from '../content/landmarks';
 import { useLandmarkPhotos } from '../data/photos';
@@ -103,6 +104,7 @@ export default function Profile({ install }: { install: { canInstall: boolean; p
         {est && <p className="small dim" style={{ margin: 0 }}>{t('profile.storage', { used: (est.usage / 1048576).toFixed(1), quota: (est.quota / 1073741824).toFixed(1) })}</p>}
         {install.installed ? <p className="small">{t('profile.installed')}</p> : install.canInstall ? <button className="btn green" onClick={install.prompt}>{t('profile.install')}</button>
           : <p className="small dim" style={{ margin: 0 }}>{t('profile.installHelp')}</p>}
+        <ShareApp className="btn blue" />
         <p className="small dim" style={{ margin: 0 }}>{t('profile.version', { version: __APP_VERSION__, date: fmtDate(new Date(__BUILD_TIME__), { dateStyle: 'medium' }) })}</p>
       </section>
 

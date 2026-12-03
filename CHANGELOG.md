@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0 — 2026-12-03
+### Added
+- **📲 Show the game to someone** (Profile, and at the end of a trip): a big QR code made on the phone — it works in airplane mode — a Share button with a short message in the player's language, and how to add the game to the home screen on iPhone and Android.
+
 ## 1.18.0 — 2026-12-02
 ### Added
 - **👋 First launch in 3 questions**: a brand-new player is welcomed by the mascot — first name and avatar, age (under 8 turns on Little travellers, read aloud), then “Travelling soon?” → prepare a trip, or play straight away. Big buttons, skippable (“Later”), shown only once and never to existing players. Everything stays editable in Profile.
