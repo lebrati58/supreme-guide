@@ -5,6 +5,8 @@ import { makeGameData, type GameData } from './game/engine';
 import { supportsFlagEmoji } from './data/flags';
 import { store } from './storage/db';
 import type { RestorePlan } from './storage/backup';
+import { trackActivity } from './game/progression';
+import { todayKey } from './game/rng';
 import { addStamp, awardBadges, badgeDefs, levelFromXp, newProfile, xpForAnswer, type BadgeDef, type Profile, trackMistake } from './game/progression';
 import { CountryIndex } from './geo/countryIndex';
 import { detectLocale, setLocale, t, tc } from './i18n';
@@ -148,6 +150,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       p.stats.bestStreak = Math.max(p.stats.bestStreak, streak);
       trackMistake(p, q, correct);
+      trackActivity(p, todayKey(), { answered: 1, correct: correct ? 1 : 0, country: correct ? q.countries?.[0] : undefined });
     }, profileId);
     void store.enqueue('answer', { q: q.id, correct, xp, at: Date.now() });
     const levelUp = after > before ? after : null;
