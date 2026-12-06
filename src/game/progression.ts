@@ -1,3 +1,4 @@
+import { todayKey } from './rng';
 import type { ThemePref } from './theme';
 import type { Domain } from '../content/knowledge';
 import { tc } from '../i18n';
@@ -27,10 +28,36 @@ export interface Profile {
   records?: { survival?: number; memoryPerfect?: number };
   /** “Little travellers” sticker album (emoji from STICKERS, in the order won). */
   stickers?: string[];
+  /** Parents' corner: activity per day (YYYY-MM-DD), the last 14 days only; stays on this device. */
+  activity?: Record<string, DayActivity>;
 }
 
 /** Profile avatars (also offered at first launch). */
 export const AVATARS = ['🧭', '🧳', '🦊', '🐼', '🐯', '🦁', '🐨', '🐧', '🦄', '🚀', '⚽', '🎨'];
+
+export interface DayActivity { ms: number; answered: number; correct: number; countries: string[] }
+const ACTIVITY_DAYS = 14;
+
+/** Adds to a profile's activity for `day`, and forgets days older than two weeks. */
+export function trackActivity(p: Profile, day: string, d: { ms?: number; answered?: number; correct?: number; country?: string }) {
+  const a = { ...(p.activity ?? {}) };
+  const cur = a[day] ?? { ms: 0, answered: 0, correct: 0, countries: [] };
+  a[day] = {
+    ms: cur.ms + (d.ms ?? 0), answered: cur.answered + (d.answered ?? 0), correct: cur.correct + (d.correct ?? 0),
+    countries: d.country && !cur.countries.includes(d.country) ? [...cur.countries, d.country] : cur.countries,
+  };
+  const keep = Object.keys(a).sort().slice(-ACTIVITY_DAYS);
+  p.activity = Object.fromEntries(keep.map((k) => [k, a[k]]));
+}
+
+/** Totals over the last `days` days (including today). */
+export function activitySummary(p: Profile, today: string, days = 7) {
+  const from = new Date(`${today}T12:00:00`); from.setDate(from.getDate() - (days - 1));
+  const min = todayKey(from);
+  const list = Object.entries(p.activity ?? {}).filter(([k]) => k >= min && k <= today).map(([, v]) => v);
+  const countries = [...new Set(list.flatMap((v) => v.countries))];
+  return { ms: list.reduce((s, v) => s + v.ms, 0), answered: list.reduce((s, v) => s + v.answered, 0), correct: list.reduce((s, v) => s + v.correct, 0), countries };
+}
 
 export const MAX_MISTAKES = 40;
 /** Keep a wrong answer for “Review my mistakes”; forget it when answered right. */

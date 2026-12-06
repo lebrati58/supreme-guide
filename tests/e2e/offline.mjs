@@ -254,6 +254,43 @@ async function run(name, ctxOpts) {
     await page.waitForFunction(() => document.documentElement.dir === 'ltr');
   }
 
+  // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
+  // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
+  if (name === 'mobile') {
+    // Write from a same-origin page where the app isn't running, so no pending in-app save can overwrite it.
+    await page.goto(`${BASE}manifest.webmanifest`);
+    await page.evaluate(async () => {
+      const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('supreme-guide:1234'));
+      const pinHash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const db = await new Promise((res, rej) => { const r = indexedDB.open('supreme-guide'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      const tx = db.transaction(['profiles', 'kv'], 'readwrite');
+      const profiles = tx.objectStore('profiles');
+      await new Promise((res) => { const g = profiles.getAll(); g.onsuccess = () => { for (const p of g.result) { p.kidMode = true; p.activity = { [day()]: { ms: 20 * 60_000, answered: 0, correct: 0, countries: [] } }; profiles.put(p); } res(); }; });
+      tx.objectStore('kv').put({ limitMin: 15, pinHash }, 'parental');
+      await new Promise((res) => { tx.oncomplete = res; });
+    });
+    await page.goto(`${BASE}#/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.pause-screen', { timeout: 10000 }).then(() => ok('kid over the daily limit: friendly pause'), async () => {
+      fail('pause screen missing');
+      console.log(await page.evaluate(async () => {
+        const db = await new Promise((res) => { const r = indexedDB.open('supreme-guide'); r.onsuccess = () => res(r.result); });
+        const get = (st, k) => new Promise((res) => { const q = db.transaction(st).objectStore(st)[k === undefined ? 'getAll' : 'get'](k); q.onsuccess = () => res(q.result); });
+        return JSON.stringify({ parental: await get('kv', 'parental'), profiles: (await get('profiles')).map((p) => ({ kid: p.kidMode, activity: p.activity })), now: new Date().toString() });
+      }));
+    });
+    await page.click('.pause-screen .btn.green');
+    await page.waitForFunction(() => location.hash.startsWith('#/bingo'), null, { timeout: 10000 });
+    await page.waitForTimeout(300);
+    (await page.$('.pause-screen')) ? fail('pause screen blocks Road bingo') : ok('Road bingo stays open during the pause');
+    await page.goto(`${BASE}#/`);
+    await page.click('.pause-screen .btn.ghost');
+    await page.fill('#pin', '1234');
+    await page.click('.pause-screen button[type=submit]');
+    await page.waitForSelector('.pause-screen', { state: 'detached', timeout: 5000 })
+      .then(() => ok('parent code grants 15 more minutes'), () => fail('parent code did not lift the pause'));
+  }
+
   await ctx.setOffline(false);
   errors.length ? fail(`JS errors: ${errors.join(' | ')}`) : ok('no JavaScript errors');
   await browser.close();

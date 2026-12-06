@@ -1,3 +1,4 @@
+import { PauseScreen, PlayTimeTracker } from './components/Parental';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useApp } from './state';
@@ -94,6 +95,8 @@ export default function App() {
         <Suspense fallback={<div className="page"><p className="splash-tip">{t('app.loading')}</p></div>}>{screen}</Suspense>
       </main>
       <Toasts />
+      <PlayTimeTracker />
+      <PauseScreen path={route.path.replace(/^\//, '')} />
       {(needRefresh || offlineReady) && (
         <div className="update-bar" role="status">
           <span>{needRefresh ? t('app.updateReady') : t('app.offlineReady')}</span>

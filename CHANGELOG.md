@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.20.0 — 2026-12-06
+### Added
+- **👨‍👩‍👧 Parents' corner** (Profile), behind a 4-digit parent code: for each player, the last 7 days — play time, questions answered, % right, countries learned.
+- **⏱️ Optional daily time limit for kid profiles** (15 to 90 minutes, off by default). Once it is used up, a friendly pause from the mascot: Road bingo stays open (eyes on the landscape), and the parent code grants 15 more minutes.
+- Everything stays on this phone: the code is stored only as a hash, nothing goes online. Play time counts only while the game is on screen.
+
 ## 1.19.0 — 2026-12-03
 ### Added
 - **📲 Show the game to someone** (Profile, and at the end of a trip): a big QR code made on the phone — it works in airplane mode — a Share button with a short message in the player's language, and how to add the game to the home screen on iPhone and Android.

@@ -1,3 +1,4 @@
+import { ParentsCorner } from '../components/Parental';
 import { ShareApp } from '../components/ShareApp';
 import { AVATARS } from '../game/progression';
 import { LANDMARKS } from '../content/landmarks';
@@ -105,6 +106,7 @@ export default function Profile({ install }: { install: { canInstall: boolean; p
         {install.installed ? <p className="small">{t('profile.installed')}</p> : install.canInstall ? <button className="btn green" onClick={install.prompt}>{t('profile.install')}</button>
           : <p className="small dim" style={{ margin: 0 }}>{t('profile.installHelp')}</p>}
         <ShareApp className="btn blue" />
+        <ParentsCorner />
         <p className="small dim" style={{ margin: 0 }}>{t('profile.version', { version: __APP_VERSION__, date: fmtDate(new Date(__BUILD_TIME__), { dateStyle: 'medium' }) })}</p>
       </section>
 
