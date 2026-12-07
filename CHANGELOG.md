@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.0 — 2026-12-07
+### Added
+- **🎆 My year in travels** (Profile and Passport, in December and January): five cards to swipe through — trips of the year with the km travelled (an estimate along the drawn route) and the favourite way to travel, the new countries in the passport on the map, questions answered and % right, badges, record streak and stickers — then **Share my year**: an image made on the phone (shared, or saved when sharing isn't possible). Computed only from what is already on this phone; works in airplane mode; in all 10 languages.
+- Answers are now also counted per calendar year, so next year's recap is exact. For 2026, a player who started before this year sees their totals, clearly labelled as such — never presented as this year's.
+
 ## 1.20.0 — 2026-12-06
 ### Added
 - **👨‍👩‍👧 Parents' corner** (Profile), behind a 4-digit parent code: for each player, the last 7 days — play time, questions answered, % right, countries learned.

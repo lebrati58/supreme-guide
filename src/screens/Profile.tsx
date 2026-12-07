@@ -1,6 +1,7 @@
 import { ParentsCorner } from '../components/Parental';
 import { ShareApp } from '../components/ShareApp';
 import { AVATARS } from '../game/progression';
+import { recapYear } from '../game/recap';
 import { LANDMARKS } from '../content/landmarks';
 import { useLandmarkPhotos } from '../data/photos';
 import { InterestPicker } from '../components/Interests';
@@ -49,6 +50,7 @@ export default function Profile({ install }: { install: { canInstall: boolean; p
     <div className="page stack">
       <h1>{profile.avatar} {profile.name}</h1>
       <div className="card"><XPBar xp={profile.xp} /></div>
+      {recapYear() && <a className="btn big block" href={href('/recap')} style={{ textAlign: 'center' }}>🎆 {t('recap.title', { year: String(recapYear()) })}</a>}
 
       <section className="card stack" id="language">
         <h2>🌐 {t('lang.title')}</h2>

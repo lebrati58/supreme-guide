@@ -575,3 +575,16 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 :root[data-theme="night"] .card.gold { border-color: #8a6a1f; }
 :root[data-theme="night"] .live-qr { filter: none; } /* QR codes must stay black on white to scan */
 
+
+/* My year in travels */
+.recap .recap-card { animation: recap-in .35s ease-out; }
+@keyframes recap-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .recap .recap-card { animation: none; } }
+.recap .recap-big { font-size: 96px; text-align: center; line-height: 1.1; }
+.recap .recap-num { font-size: 40px; line-height: 1.1; display: block; }
+.recap .recap-line { margin: 0; text-align: start; }
+.recap .recap-flags { font-size: 28px; line-height: 1.4; margin: 0; text-align: center; overflow-wrap: anywhere; }
+.recap .stat-row.two { grid-template-columns: repeat(2, 1fr); }
+.recap-dots { display: flex; justify-content: center; gap: 8px; }
+.recap-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.recap-dots span.on { background: var(--gold-1); }
