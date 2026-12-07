@@ -30,6 +30,8 @@ export interface Profile {
   stickers?: string[];
   /** Parents' corner: activity per day (YYYY-MM-DD), the last 14 days only; stays on this device. */
   activity?: Record<string, DayActivity>;
+  /** Answers per calendar year (“My year in travels”), from v1.21. */
+  years?: Record<string, { answered: number; correct: number }>;
 }
 
 /** Profile avatars (also offered at first launch). */

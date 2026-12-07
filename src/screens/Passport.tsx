@@ -4,6 +4,7 @@ import { useApp } from '../state';
 import { SvgWorldMap } from '../components/SvgWorldMap';
 import { MODE_META } from '../transport/trips';
 import { href } from '../router';
+import { recapYear } from '../game/recap';
 import { XPBar } from '../components/Bits';
 import { fmtDate, t, tc } from '../i18n';
 import { countryName, regionLabel } from '../i18n/content';
@@ -28,6 +29,7 @@ export default function Passport() {
           <div style={{ fontSize: 46 }} aria-hidden="true">🛂</div>
         </div>
         <XPBar xp={profile.xp} />
+        {recapYear() && <a className="btn block" href={href('/recap')} style={{ textAlign: 'center' }}>🎆 {t('recap.title', { year: String(recapYear()) })}</a>}
         <div className="chips">{Object.entries(byRegion).map(([r, n]) => <span key={r} className="pill">{regionLabel(r)}: {n}</span>)}</div>
         {world110 && <SvgWorldMap world={world110} label={t('passport.mapLabel')} classOf={(_n, iso) => (iso && visited.has(iso) ? 'visited' : undefined)} />}
         <h2>{t('passport.stamps', { n: stamps.length })}</h2>

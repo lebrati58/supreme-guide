@@ -254,6 +254,14 @@ async function run(name, ctxOpts) {
     await page.waitForFunction(() => document.documentElement.dir === 'ltr');
   }
 
+  // My year in travels: the recap opens offline, its cards can be swiped through, and the share button is there.
+  await page.goto(`${BASE}#/recap`);
+  await page.waitForSelector('.recap .recap-card', { timeout: 10000 });
+  for (let k = 0; k < 4; k++) await page.click('.recap > .row .btn.green');
+  (await page.$('.recap .recap-card .btn.big.green')) && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+    ? ok('my year in travels: 5 cards offline, share button shown')
+    : fail('year recap incomplete or overflowing');
+
   // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
   // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
   if (name === 'mobile') {

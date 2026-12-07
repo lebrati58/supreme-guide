@@ -6,6 +6,7 @@ import { supportsFlagEmoji } from './data/flags';
 import { store } from './storage/db';
 import type { RestorePlan } from './storage/backup';
 import { trackActivity } from './game/progression';
+import { trackYear } from './game/recap';
 import { todayKey } from './game/rng';
 import { addStamp, awardBadges, badgeDefs, levelFromXp, newProfile, xpForAnswer, type BadgeDef, type Profile, trackMistake } from './game/progression';
 import { CountryIndex } from './geo/countryIndex';
@@ -150,6 +151,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       p.stats.bestStreak = Math.max(p.stats.bestStreak, streak);
       trackMistake(p, q, correct);
+      trackYear(p, new Date().getFullYear(), correct);
       trackActivity(p, todayKey(), { answered: 1, correct: correct ? 1 : 0, country: correct ? q.countries?.[0] : undefined });
     }, profileId);
     void store.enqueue('answer', { q: q.id, correct, xp, at: Date.now() });
