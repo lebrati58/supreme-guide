@@ -22,7 +22,7 @@ export interface Profile {
   daily: { last?: string; streak: number; best: number; scores: Record<string, number> };
   tourStars: Partial<Record<Region, number>>;
   /** `haptics` is optional: profiles created before v1.2 don't have it (treated as on). */
-  settings: { sound: boolean; haptics?: boolean; reducedMotion: boolean; gpsConsent: boolean; lang: string; interests?: Domain[]; theme?: ThemePref; nightQuiet?: boolean };
+  settings: { sound: boolean; haptics?: boolean; reducedMotion: boolean; gpsConsent: boolean; lang: string; interests?: Domain[]; theme?: ThemePref; nightQuiet?: boolean; textSize?: 'l' | 'xl' };
   /** Questions answered wrongly (most recent last), removed once answered right. */
   mistakes?: Question[];
   records?: { survival?: number; memoryPerfect?: number };

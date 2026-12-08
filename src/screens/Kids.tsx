@@ -37,8 +37,8 @@ export function KidsDone({ result, again, backHref = '/play' }: { result: KidsRe
       <Confetti />
       <div className="card result-hero">
         <div className="big-score">🌟 {result.total}/{result.total}</div>
-        <p className="display" style={{ fontSize: 22 }}>{t('kids.allFound')}</p>
-        <p className="display" style={{ fontSize: 24, margin: 0 }}>+{result.xp} XP</p>
+        <p className="display" style={{ fontSize: 'calc(22px * var(--ts))' }}>{t('kids.allFound')}</p>
+        <p className="display" style={{ fontSize: 'calc(24px * var(--ts))', margin: 0 }}>+{result.xp} XP</p>
         {result.stickers.length > 0 && <p className="kids-sticker">{result.stickers.join(' ')} {t('kids.stickersWon', { n: result.stickers.length })}</p>}
       </div>
       <Mascot mood="perfect" text={t('kids.doneMascot')} />

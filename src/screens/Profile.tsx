@@ -91,6 +91,16 @@ export default function Profile({ install }: { install: { canInstall: boolean; p
           </div>
           <span className="small dim">{t('night.help')}</span>
         </div>
+        <div className="field">
+          <label>🔠 {t('textSize.label')}</label>
+          <div className="chips" role="radiogroup" aria-label={t('textSize.label')}>
+            {(['normal', 'l', 'xl'] as const).map((v) => (
+              <button key={v} className={`chip ${(profile.settings.textSize ?? 'normal') === v ? 'on' : ''}`} aria-pressed={(profile.settings.textSize ?? 'normal') === v} data-text-size={v}
+                onClick={() => update((p) => { p.settings.textSize = v === 'normal' ? undefined : v; })}>{t(`textSize.${v}` as Key)}</button>
+            ))}
+          </div>
+          <span className="small dim">{t('textSize.help')}</span>
+        </div>
         <label className="row"><input type="checkbox" checked={profile.settings.nightQuiet !== false} onChange={(e) => { const on = e.target.checked; update((p) => { p.settings.nightQuiet = on ? undefined : false; }); }} /> {t('night.quiet')}</label>
         <label className="row"><input type="checkbox" checked={profile.settings.reducedMotion} onChange={(e) => { update((p) => { p.settings.reducedMotion = e.target.checked; }); document.documentElement.classList.toggle('reduce-motion', e.target.checked); }} /> {t('profile.reduceMotion')}</label>
       </section>

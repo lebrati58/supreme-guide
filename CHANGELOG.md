@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.0 — 2026-12-08
+### Added
+- **🔠 Text size** (Profile, next to Night mode): Normal, Large (+15 %) or Extra large (+30 %). It enlarges all the game's text — questions, answers, buttons, the mascot's bubbles — for the chosen player only (saved on this phone, works offline). Pictures such as the Little travellers' drawings keep their size. Checked on the smallest iPhone in all 10 languages: nothing overflows.
+
 ## 1.21.0 — 2026-12-07
 ### Added
 - **🎆 My year in travels** (Profile and Passport, in December and January): five cards to swipe through — trips of the year with the km travelled (an estimate along the drawn route) and the favourite way to travel, the new countries in the passport on the map, questions answered and % right, badges, record streak and stickers — then **Share my year**: an image made on the phone (shared, or saved when sharing isn't possible). Computed only from what is already on this phone; works in airplane mode; in all 10 languages.

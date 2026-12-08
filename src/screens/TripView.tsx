@@ -346,7 +346,7 @@ export default function TripView({ id }: { id: string }) {
         {trip.flight && st && (
           <>
             <div className="row spread">
-              <b className="display" style={{ fontSize: 22 }}>{st.phase === 'before' ? t('flight.before') : st.phase === 'enroute' ? t('flight.enroute') : t('flight.arrived')}</b>
+              <b className="display" style={{ fontSize: 'calc(22px * var(--ts))' }}>{st.phase === 'before' ? t('flight.before') : st.phase === 'enroute' ? t('flight.enroute') : t('flight.arrived')}</b>
               <span className="pill">{Math.round(progress.fraction * 100)}%</span>
             </div>
             <div className="xp-bar"><i style={{ width: `${progress.fraction * 100}%` }} /></div>
@@ -366,7 +366,7 @@ export default function TripView({ id }: { id: string }) {
         )}
         {!trip.flight && !explore && (
           <>
-            <div className="row spread"><b className="display" style={{ fontSize: 22 }}>{trip.completedAt ? t('trip.complete') : `${meta.emoji} ${t('trip.onTheWay')}`}</b><span className="pill">{Math.round(progress.fraction * 100)}%</span></div>
+            <div className="row spread"><b className="display" style={{ fontSize: 'calc(22px * var(--ts))' }}>{trip.completedAt ? t('trip.complete') : `${meta.emoji} ${t('trip.onTheWay')}`}</b><span className="pill">{Math.round(progress.fraction * 100)}%</span></div>
             <div className="xp-bar"><i style={{ width: `${progress.fraction * 100}%` }} /></div>
             {progress.source === 'manual' && (
               <div className="field">

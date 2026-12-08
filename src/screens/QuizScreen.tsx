@@ -120,7 +120,7 @@ export default function QuizScreen({ type, query }: { type: string; query: URLSe
           {type === 'survival' ? <div className="big-score">🔥 {result.correct}</div> : <div className="big-score">{result.correct}/{result.total}</div>}
           {type === 'survival' && <p>{tn('qs.survivalScore', result.correct)}{record?.isNew ? ` — 🏆 ${t('qs.newRecord')}` : ''}</p>}
           {type === 'review' && <p className="small">{t('qs.reviewDone')}</p>}
-          <p className="display" style={{ fontSize: 24 }}>+{result.xp} XP</p>
+          <p className="display" style={{ fontSize: 'calc(24px * var(--ts))' }}>+{result.xp} XP</p>
           {type === 'friend' && <p>{t('qs.sendBack', { name: query.get('from') ?? t('qs.yourFriend') })} <b>{result.correct}/{result.total}</b> 🏆</p>}
         </div>
         <Mascot mood={pct === 1 ? 'perfect' : pct >= 0.6 ? 'correct' : 'wrong'} text={pct === 1 ? undefined : pct >= 0.6 ? t('qs.good') : t('qs.tryAgain')} />
