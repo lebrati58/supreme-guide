@@ -51,6 +51,7 @@ export default function App() {
     return () => { window.removeEventListener('beforeinstallprompt', onBip); window.removeEventListener('appinstalled', onInstalled); };
   }, []);
   useEffect(() => { document.documentElement.classList.toggle('reduce-motion', profile.settings.reducedMotion); }, [profile.settings.reducedMotion]);
+  useEffect(() => { const ts = profile.settings.textSize; if (ts) document.documentElement.dataset.text = ts; else delete document.documentElement.dataset.text; }, [profile.settings.textSize]);
   const night = useNightMode(profile.settings.theme);
   // Night: sounds and vibrations off by default so nobody is woken up (can be turned back on in Profile).
   const quiet = night && profile.settings.nightQuiet !== false;

@@ -223,9 +223,9 @@ export default function Duel({ build, driverProfileId, onExit }: Props) {
       <div className={onExit ? 'stack' : 'page stack'}>
         <Confetti />
         <h1>🏆 {t('live.podium')}</h1>
-        {mode === 'teams' && <p className="display" style={{ fontSize: 24, textAlign: 'center', margin: 0 }}>{tb === tr ? t('live.teamsDraw') : t('live.teamWins', { team: tb > tr ? `🔵 ${t('live.teamBlue')}` : `🔴 ${t('live.teamRed')}` })}</p>}
+        {mode === 'teams' && <p className="display" style={{ fontSize: 'calc(24px * var(--ts))', textAlign: 'center', margin: 0 }}>{tb === tr ? t('live.teamsDraw') : t('live.teamWins', { team: tb > tr ? `🔵 ${t('live.teamBlue')}` : `🔴 ${t('live.teamRed')}` })}</p>}
         <TeamBanner players={players} mode={mode} />
-        {mode === 'elimination' && top[0] && <p className="display" style={{ fontSize: 22, textAlign: 'center', margin: 0 }}>{t('live.lastStanding', { name: top[0].name })}</p>}
+        {mode === 'elimination' && top[0] && <p className="display" style={{ fontSize: 'calc(22px * var(--ts))', textAlign: 'center', margin: 0 }}>{t('live.lastStanding', { name: top[0].name })}</p>}
         <div className="podium">
           {[1, 0, 2].map((k) => top[k] && (
             <div key={top[k].id} className={`step s${k + 1}`}>

@@ -262,6 +262,18 @@ async function run(name, ctxOpts) {
     ? ok('my year in travels: 5 cards offline, share button shown')
     : fail('year recap incomplete or overflowing');
 
+  // Text size: “Extra large” scales every text by 1.3 without horizontal overflow, then back to normal.
+  await page.goto(`${BASE}#/profile`);
+  await page.click('[data-text-size="xl"]');
+  await page.waitForFunction(() => document.documentElement.dataset.text === 'xl');
+  await page.goto(`${BASE}#/quiz/quick`);
+  await page.waitForSelector('.question', { timeout: 10000 });
+  const big = await page.evaluate(() => ({ ts: getComputedStyle(document.documentElement).getPropertyValue('--ts').trim(), over: document.documentElement.scrollWidth > innerWidth }));
+  big.ts === '1.3' && !big.over ? ok('text size “extra large” applied offline, no overflow') : fail(`text size not applied (${JSON.stringify(big)})`);
+  await page.goto(`${BASE}#/profile`);
+  await page.click('[data-text-size="normal"]');
+  await page.waitForFunction(() => !document.documentElement.dataset.text);
+
   // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
   // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
   if (name === 'mobile') {
