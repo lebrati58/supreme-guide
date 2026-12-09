@@ -32,6 +32,8 @@ export interface Profile {
   activity?: Record<string, DayActivity>;
   /** Answers per calendar year (“My year in travels”), from v1.21. */
   years?: Record<string, { answered: number; correct: number }>;
+  /** “Curiosity notebook” (v1.23): facts kept with ☆, most recent first. */
+  favorites?: { q: Question; at: number }[];
 }
 
 /** Profile avatars (also offered at first launch). */

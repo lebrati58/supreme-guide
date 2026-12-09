@@ -274,6 +274,24 @@ async function run(name, ctxOpts) {
   await page.click('[data-text-size="normal"]');
   await page.waitForFunction(() => !document.documentElement.dataset.text);
 
+  // Curiosity notebook: keep a fact with ☆ after an answer, find it in the notebook offline, remove it.
+  await page.goto(`${BASE}#/quiz/quick`);
+  await page.waitForSelector('.question-card', { timeout: 15000 });
+  if (await page.$('.chrono-item')) { for (const it of await page.$$('.chrono-item')) await it.click(); await page.click('text=Check order'); }
+  else if (await page.$('.svgmap')) { await page.click('text=Can’t tap the map? Choose from a list'); await page.click('.answer >> nth=0'); }
+  else if (await page.$('.estimate')) { await page.fill('.estimate input[type=range]', '700'); await page.click('text=Lock in my guess'); }
+  else await page.click('.answer >> nth=0');
+  await page.click('.feedback .fav-btn');
+  await page.waitForSelector('.feedback .fav-btn[aria-pressed="true"]');
+  await page.goto(`${BASE}#/passport`);
+  await page.click('[data-notebook-link]');
+  await page.waitForSelector('.fav-card', { timeout: 10000 });
+  const nb = await page.evaluate(() => ({ cards: document.querySelectorAll('.fav-card').length, over: document.documentElement.scrollWidth > innerWidth }));
+  await shot('notebook');
+  await page.click('.fav-card .fav-btn');
+  await page.waitForFunction(() => !document.querySelector('.fav-card'));
+  nb.cards === 1 && !nb.over ? ok('curiosity notebook: fact kept, shown offline, removed') : fail(`curiosity notebook wrong (${JSON.stringify(nb)})`);
+
   // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
   // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
   if (name === 'mobile') {
