@@ -592,3 +592,8 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .recap-dots { display: flex; justify-content: center; gap: 8px; }
 .recap-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.3); }
 .recap-dots span.on { background: var(--gold-1); }
+
+/* Curiosity notebook */
+.fav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fav-btn { font-size: calc(14px * var(--ts)); padding: 6px 12px; }
+.fav-card b { overflow-wrap: anywhere; }

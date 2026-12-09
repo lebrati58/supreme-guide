@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.0 — 2026-12-09
+### Added
+- **⭐ Curiosity notebook** (Passport): after any answer, **☆ Keep** saves the fact you liked — the question, the right answer, the explanation and its source. The notebook lists them, most recent first (up to 200); tap ★ to remove one. Stored on this phone, works in airplane mode, in all 10 languages; facts from the hand-written question banks follow the chosen language.
+### Fixed
+- Backups and phone-to-phone transfers now also carry the curiosity notebook, the per-year answer counts (My year in travels) and the text size setting; links in saved questions are checked (http/https only) when a backup is restored.
+
 ## 1.22.0 — 2026-12-08
 ### Added
 - **🔠 Text size** (Profile, next to Night mode): Normal, Large (+15 %) or Extra large (+30 %). It enlarges all the game's text — questions, answers, buttons, the mascot's bubbles — for the chosen player only (saved on this phone, works offline). Pictures such as the Little travellers' drawings keep their size. Checked on the smallest iPhone in all 10 languages: nothing overflows.

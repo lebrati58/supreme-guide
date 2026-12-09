@@ -30,6 +30,7 @@ export default function Passport() {
         </div>
         <XPBar xp={profile.xp} />
         {recapYear() && <a className="btn block" href={href('/recap')} style={{ textAlign: 'center' }}>🎆 {t('recap.title', { year: String(recapYear()) })}</a>}
+        <a className="btn ghost block" href={href('/notebook')} style={{ textAlign: 'center' }} data-notebook-link>⭐ {t('fav.title')} · {profile.favorites?.length ?? 0}</a>
         <div className="chips">{Object.entries(byRegion).map(([r, n]) => <span key={r} className="pill">{regionLabel(r)}: {n}</span>)}</div>
         {world110 && <SvgWorldMap world={world110} label={t('passport.mapLabel')} classOf={(_n, iso) => (iso && visited.has(iso) ? 'visited' : undefined)} />}
         <h2>{t('passport.stamps', { n: stamps.length })}</h2>

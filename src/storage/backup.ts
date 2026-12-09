@@ -1,7 +1,8 @@
 import { STICKERS } from '../content/kids';
 import type { Profile } from '../game/progression';
 import { MAX_MISTAKES } from '../game/progression';
-import { MODES, type Trip } from '../types';
+import { MAX_FAVORITES } from '../game/favorites';
+import { MODES, type Question, type Trip } from '../types';
 
 /**
  * Backups of the player's progress (profiles + trips): export, strict validation, merge.
@@ -35,6 +36,16 @@ const record = <T,>(x: unknown, val: (v: unknown) => T | undefined, maxKeys = 50
   return out;
 };
 
+/** A saved question (mistake or notebook fact): its texts are capped and its source link must be http(s). */
+function cleanQuestion(x: unknown): Question | null {
+  if (!isObj(x) || typeof x.id !== 'string' || typeof x.prompt !== 'string') return null;
+  const q = { ...x, id: x.id.slice(0, 200), prompt: x.prompt.slice(0, 1000), explanation: str(x.explanation, 4000) } as unknown as Question;
+  const src = isObj(x.source) ? safeUrl(x.source.url) : undefined;
+  q.source = src && isObj(x.source) ? { label: str(x.source.label, 200), url: src } : undefined;
+  if (!q.source) delete q.source;
+  return q;
+}
+
 function cleanProfile(x: unknown): Profile | null {
   if (!isObj(x) || typeof x.id !== 'string' || typeof x.name !== 'string') return null;
   const s = isObj(x.stats) ? x.stats : {};
@@ -56,10 +67,16 @@ function cleanProfile(x: unknown): Profile | null {
       sound: st.sound !== false, haptics: st.haptics !== false, reducedMotion: st.reducedMotion === true, gpsConsent: st.gpsConsent === true,
       lang: str(st.lang, 10, 'en'),
       theme: st.theme === 'night' || st.theme === 'day' ? st.theme : undefined, nightQuiet: st.nightQuiet === false ? false : undefined,
+      textSize: st.textSize === 'l' || st.textSize === 'xl' ? st.textSize : undefined,
       interests: Array.isArray(st.interests) ? (st.interests.filter((i) => typeof i === 'string').slice(0, 10) as Profile['settings']['interests']) : undefined,
     },
   };
-  if (Array.isArray(x.mistakes)) p.mistakes = x.mistakes.slice(-MAX_MISTAKES).filter((q) => isObj(q) && typeof q.id === 'string' && typeof q.prompt === 'string' && Array.isArray(q.options)) as Profile['mistakes'];
+  if (Array.isArray(x.mistakes)) p.mistakes = x.mistakes.slice(-MAX_MISTAKES).filter((q) => isObj(q) && Array.isArray(q.options)).map(cleanQuestion).filter((q): q is Question => !!q);
+  if (Array.isArray(x.favorites)) {
+    p.favorites = x.favorites.slice(0, MAX_FAVORITES).map((f) => (isObj(f) ? { q: cleanQuestion(f.q), at: num(f.at) } : null))
+      .filter((f): f is { q: Question; at: number } => !!f?.q);
+  }
+  if (isObj(x.years)) p.years = record(x.years, (v) => (isObj(v) ? { answered: num(v.answered), correct: num(v.correct) } : undefined), 200);
   if (isObj(x.records)) p.records = { survival: num(x.records.survival), memoryPerfect: num(x.records.memoryPerfect) };
   if (Array.isArray(x.stickers)) p.stickers = x.stickers.filter((s): s is string => typeof s === 'string' && STICKERS.includes(s)).filter((s, i, a) => a.indexOf(s) === i);
   return p;
@@ -140,6 +157,13 @@ export function mergeProfile(local: Profile, incoming: Profile): Profile {
   if (stickers.length) p.stickers = stickers;
   const seen = new Set<string>();
   p.mistakes = [...(incoming.mistakes ?? []), ...(local.mistakes ?? [])].filter((q) => (seen.has(q.id) ? false : (seen.add(q.id), true))).slice(-MAX_MISTAKES);
+  const favIds = new Set<string>();
+  const favorites = [...(local.favorites ?? []), ...(incoming.favorites ?? [])].sort((a, b) => b.at - a.at)
+    .filter((f) => (favIds.has(f.q.id) ? false : (favIds.add(f.q.id), true))).slice(0, MAX_FAVORITES);
+  if (favorites.length) p.favorites = favorites;
+  const years = { ...(local.years ?? {}) };
+  for (const [y, v] of Object.entries(incoming.years ?? {})) years[y] = (years[y]?.answered ?? -1) >= v.answered ? years[y] : v;
+  if (Object.keys(years).length) p.years = years;
   return p; // name, avatar and settings stay as on this phone
 }
 

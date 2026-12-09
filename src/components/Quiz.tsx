@@ -13,6 +13,7 @@ import { fmtNum, fwd, t, type Key } from '../i18n';
 import { estimateTier, sliderToValue, SLIDER_STEPS, tierCorrect, valueToSlider, type EstimateTier } from '../game/estimate';
 import { capitalName, countryName, formatYearL, subregionLabel } from '../i18n/content';
 import { play } from '../game/sfx';
+import { isFavorite, toggleFavorite } from '../game/favorites';
 
 export interface QuizResult { correct: number; total: number; xp: number; answers: { id: string; correct: boolean }[] }
 
@@ -31,7 +32,7 @@ interface Props {
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, learn, stopOnWrong }: Props) {
-  const { recordAnswer, update } = useApp();
+  const { recordAnswer, update, profile } = useApp();
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [result, setResult] = useState<boolean | null>(null);
@@ -106,13 +107,25 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
         <div className={`feedback ${result ? 'ok' : 'ko'}`}>
           <h3>{result ? `✅ ${t('quiz.correct')}` : picked === null && q.timeLimit ? `⏰ ${t('quiz.timeup')}` : `❌ ${t('quiz.wrong')}`}</h3>
           <p style={{ margin: '4px 0 8px' }}>{q.explanation}</p>
-          {q.source && <a className="small" href={q.source.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--sky-2)' }}>{t('quiz.source')}: {q.source.label} ↗</a>}
+          <div className="fav-row">
+            {q.source && <a className="small" href={q.source.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--sky-2)' }}>{t('quiz.source')}: {q.source.label} ↗</a>}
+            <FavButton q={q} saved={isFavorite(profile, q.id)} onToggle={() => update((p) => { if (toggleFavorite(p, q)) play('stamp'); })} />
+          </div>
           <div style={{ marginTop: 12 }}>
             <button className="btn block" onClick={next} autoFocus>{i + 1 >= questions.length || (stopOnWrong && !result) ? (finishLabel ?? t('common.finish')) : `${t('common.next')} ${fwd()}`}</button>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** ☆ / ★ “Keep this fact” in the curiosity notebook. */
+function FavButton({ q, saved, onToggle }: { q: Question; saved: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className={`chip fav-btn ${saved ? 'on' : ''}`} data-fav={q.id} aria-pressed={saved} title={saved ? t('fav.remove') : t('fav.add')} onClick={onToggle}>
+      <span aria-hidden="true">{saved ? '★' : '☆'}</span> {saved ? t('fav.saved') : t('fav.save')}
+    </button>
   );
 }
 
@@ -200,7 +213,7 @@ function EstimateSlider({ q, done, onSubmit }: { q: Question; done: boolean; onS
   );
 }
 
-function formatEstimate(e: NonNullable<Question['estimate']>, v: number): string {
+export function formatEstimate(e: NonNullable<Question['estimate']>, v: number): string {
   switch (e.unit) {
     case 'year': return formatYearL(Math.round(v));
     case 'km': return `${fmtNum(v)} km`;
