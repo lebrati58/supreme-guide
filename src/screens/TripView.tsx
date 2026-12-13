@@ -402,7 +402,7 @@ export default function TripView({ id }: { id: string }) {
             finishQuiz({ correct: r.firstTry, total: r.total, xp: r.xp, answers: [] });
           }} />
         ) : memQuiz ? (
-          <Quiz questions={memQuiz} title={`🧳 ${t('mem.title')}`} onFinish={finishMemory} />
+          <Quiz questions={memQuiz} title={`🧳 ${t('mem.title')}`} onFinish={finishMemory} joker />
         ) : bingo ? (
           <Bingo mode={trip.mode} saveKey={`bingo-trip-${trip.id}`} routeCells={route ? routeCells(route, game) : []} progress={progress.fraction}
             driverProfileId={driver ? profile.id : undefined} onExit={() => setBingo(false)} />
@@ -411,7 +411,7 @@ export default function TripView({ id }: { id: string }) {
         ) : duel ? (
           <Duel build={duelQuestions} driverProfileId={driver ? profile.id : undefined} onExit={() => setDuel(false)} />
         ) : quiz ? (
-          <Quiz questions={quiz} title={current ? t('trip.stageQuizOf', { flag: current.flag, country: countryName(current) }) : t('trip.stageQuiz')} onFinish={finishQuiz} finishLabel={t('trip.collectStamps')} />
+          <Quiz questions={quiz} title={current ? t('trip.stageQuizOf', { flag: current.flag, country: countryName(current) }) : t('trip.stageQuiz')} onFinish={finishQuiz} finishLabel={t('trip.collectStamps')} joker />
         ) : (
           <>
             <h2 style={{ margin: 0 }}>{current ? <>{current.flag} {progress.source === 'schedule' && trip.flight ? t('trip.probablyOver', { country: countryName(current) }) : t('trip.nowIn', { country: countryName(current) })}</> : t('trip.overWater')}</h2>

@@ -292,6 +292,34 @@ async function run(name, ctxOpts) {
   await page.waitForFunction(() => !document.querySelector('.fav-card'));
   nb.cards === 1 && !nb.over ? ok('curiosity notebook: fact kept, shown offline, removed') : fail(`curiosity notebook wrong (${JSON.stringify(nb)})`);
 
+  // Joker 50/50: once per game, leaves the right answer and one wrong one; then it is gone for the game.
+  let jk = null;
+  for (let round = 0; round < 4 && !jk; round++) {
+    await page.goto(`${BASE}#/quiz/quick`); await page.reload();
+    await page.waitForSelector('.question-card', { timeout: 15000 });
+    for (let i = 0; i < 8; i++) {
+      if (await page.$('.joker-btn')) {
+        await page.click('.joker-btn');
+        const left = await page.$$eval('.answer', (b) => b.filter((x) => !x.classList.contains('gone')).length);
+        await page.click('.answer:not(.gone) >> nth=0');
+        await page.waitForSelector('.feedback');
+        const right = await page.$$eval('.answer.right', (b) => b.filter((x) => !x.classList.contains('gone')).length);
+        await page.click('.feedback .btn');
+        await page.waitForSelector('.question-card, .big-score');
+        jk = { left, right, again: !!(await page.$('.joker-btn')), over: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth) };
+        break;
+      }
+      if (await page.$('.chrono-item')) { for (const it of await page.$$('.chrono-item')) await it.click(); await page.click('text=Check order'); }
+      else if (await page.$('.svgmap')) { await page.click('text=Can’t tap the map? Choose from a list'); await page.click('.answer >> nth=0'); }
+      else if (await page.$('.estimate')) { await page.fill('.estimate input[type=range]', '700'); await page.click('text=Lock in my guess'); }
+      else await page.click('.answer >> nth=0');
+      await page.waitForSelector('.feedback');
+      await page.click('.feedback .btn');
+      if (await page.$('.big-score')) break;
+    }
+  }
+  jk && jk.left === 2 && jk.right === 1 && !jk.again && !jk.over ? ok('joker 50/50: two answers left, once per game (offline)') : fail(`joker 50/50 wrong (${JSON.stringify(jk)})`);
+
   // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
   // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
   if (name === 'mobile') {
