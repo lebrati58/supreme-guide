@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.0 — 2026-12-13
+### Added
+- **🃏 Joker 50/50**, once per game: on a question with 4 or more choices, it removes wrong answers so that only the right one and one wrong one remain; the right answer then earns half the XP. Offered in solo games (quick game, themes, blitz, map, timeline, review, trip quizzes); never on true/false, nor in the Daily challenge, Survival, Learn mode, duels or live games. Works offline, in all 10 languages.
+
 ## 1.23.0 — 2026-12-09
 ### Added
 - **⭐ Curiosity notebook** (Passport): after any answer, **☆ Keep** saves the fact you liked — the question, the right answer, the explanation and its source. The notebook lists them, most recent first (up to 200); tap ★ to remove one. Stored on this phone, works in airplane mode, in all 10 languages; facts from the hand-written question banks follow the chosen language.

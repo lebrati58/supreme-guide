@@ -14,6 +14,7 @@ import { estimateTier, sliderToValue, SLIDER_STEPS, tierCorrect, valueToSlider, 
 import { capitalName, countryName, formatYearL, subregionLabel } from '../i18n/content';
 import { play } from '../game/sfx';
 import { isFavorite, toggleFavorite } from '../game/favorites';
+import { canUseJoker, fiftyFifty } from '../game/joker';
 
 export interface QuizResult { correct: number; total: number; xp: number; answers: { id: string; correct: boolean }[] }
 
@@ -27,11 +28,13 @@ interface Props {
   learn?: boolean;
   /** Survival: the quiz ends at the first mistake. */
   stopOnWrong?: boolean;
+  /** Offer the 50/50 joker once in this game (solo games only; never in learn or survival mode). */
+  joker?: boolean;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, learn, stopOnWrong }: Props) {
+export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, learn, stopOnWrong, joker }: Props) {
   const { recordAnswer, update, profile } = useApp();
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -42,6 +45,8 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
   const [xpGain, setXpGain] = useState(0);
   const [celebrate, setCelebrate] = useState(0);
   const [tried, setTried] = useState<number[]>([]);
+  const [jokerUsed, setJokerUsed] = useState(false);
+  const [hidden, setHidden] = useState<number[]>([]);
   const tally = useRef({ correct: 0, xp: 0, answers: [] as QuizResult['answers'] });
   const q = questions[i];
   const done = result !== null;
@@ -51,7 +56,7 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
     const s = correct ? streak + 1 : 0;
     setStreak(s);
     setResult(correct);
-    const r = learn ? { xp: 0, levelUp: null } : recordAnswer(q, correct, s, timeRatio);
+    const r = learn ? { xp: 0, levelUp: null } : recordAnswer(q, correct, s, timeRatio, undefined, { joker: hidden.length > 0 });
     tally.current.xp += r.xp;
     tally.current.answers.push({ id: q.id, correct });
     if (correct) tally.current.correct++;
@@ -62,7 +67,7 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
     setNonce((n) => n + 1);
     if (correct && (s >= 3 || q.bonus || r.levelUp)) setCelebrate((c) => c + 1);
     onAnswered?.(q, correct);
-  }, [done, streak, recordAnswer, q, onAnswered]);
+  }, [done, streak, recordAnswer, q, onAnswered, hidden, learn]);
 
   const next = () => {
     if (i + 1 >= questions.length || (stopOnWrong && result === false)) {
@@ -71,7 +76,7 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
       onFinish({ correct: tally.current.correct, total: questions.length, xp: tally.current.xp, answers: tally.current.answers });
       return;
     }
-    setI(i + 1); setPicked(null); setResult(null); setXpGain(0); setTried([]);
+    setI(i + 1); setPicked(null); setResult(null); setXpGain(0); setTried([]); setHidden([]);
     if (questions[i + 1].bonus) { setMood('surprise'); setNonce((n) => n + 1); }
   };
 
@@ -95,11 +100,17 @@ export function Quiz({ questions, title, onFinish, onAnswered, finishLabel, lear
           {q.kind === 'chronology' ? <Chronology q={q} done={done} onSubmit={(ok) => settle(ok)} />
             : q.kind === 'mapfind' ? <MapFind q={q} done={done} onAnswer={(ok) => settle(ok)} />
             : q.kind === 'estimate' && q.estimate ? <EstimateSlider key={q.id + i} q={q} done={done} onSubmit={(ok) => settle(ok)} />
-            : <Choices q={q} picked={picked} done={done} tried={tried} onPick={(k, ratio) => {
+            : <Choices q={q} picked={picked} done={done} tried={tried} hidden={hidden} onPick={(k, ratio) => {
               if (learn && k !== q.answer) { setTried((x) => [...x, k]); play('wrong'); setMood('wrong'); setNonce((n) => n + 1); return; }
               setPicked(k); settle(k === q.answer, ratio);
             }} />}
           {learn && !done && tried.length > 0 && <p className="small" role="status">{t('quiz.tryAgain')}</p>}
+          {joker && !learn && !stopOnWrong && !jokerUsed && !done && canUseJoker(q) && (
+            <button type="button" className="chip joker-btn" aria-label={t('joker.label')} title={t('joker.label')} onClick={() => { setHidden(fiftyFifty(q)); setJokerUsed(true); play('tap'); }}>
+              🃏 {t('joker.btn')}
+            </button>
+          )}
+          {hidden.length > 0 && <p className="small" role="status" style={{ marginBottom: 0 }}>🃏 {t('joker.used')}</p>}
         </div>
       </div>
 
@@ -134,7 +145,7 @@ function kindIcon(q: Question) {
 }
 
 // ------------------------------------------------------------------ choices
-function Choices({ q, picked, done, tried = [], onPick }: { q: Question; picked: number | null; done: boolean; tried?: number[]; onPick: (k: number, timeRatio?: number) => void }) {
+function Choices({ q, picked, done, tried = [], hidden = [], onPick }: { q: Question; picked: number | null; done: boolean; tried?: number[]; hidden?: number[]; onPick: (k: number, timeRatio?: number) => void }) {
   const start = useRef(Date.now());
   const opts = q.options ?? [];
   const ratio = () => (q.timeLimit ? Math.max(0, 1 - (Date.now() - start.current) / (q.timeLimit * 1000)) : undefined);
@@ -143,9 +154,10 @@ function Choices({ q, picked, done, tried = [], onPick }: { q: Question; picked:
       {q.kind === 'monument' && q.clue !== undefined && <MonumentVisual q={q} done={done} />}
       <div className={`answers ${opts.length === 2 ? 'two' : ''}`}>
         {opts.map((o, k) => {
-          const cls = k === q.answer && done ? 'right' : (done && k === picked) || tried.includes(k) ? 'wrong' : '';
+          const gone = hidden.includes(k) && k !== q.answer;
+          const cls = k === q.answer && done ? 'right' : (done && k === picked) || tried.includes(k) ? 'wrong' : gone ? 'gone' : '';
           return (
-            <button key={k} className={`answer ${cls}`} disabled={done || tried.includes(k)} onClick={() => onPick(k, ratio())}>
+            <button key={k} className={`answer ${cls}`} disabled={done || gone || tried.includes(k)} aria-hidden={gone || undefined} tabIndex={gone ? -1 : undefined} onClick={() => onPick(k, ratio())}>
               <span className="letter">{opts.length === 2 ? (k === 0 ? '✓' : '✗') : LETTERS[k]}</span>{o}
             </button>
           );

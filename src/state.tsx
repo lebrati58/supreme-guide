@@ -1,3 +1,4 @@
+import { jokerXp } from './game/joker';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Country, Mode, Question } from './types';
 import { loadCountries, loadWorld110, loadWorld50, type WorldFC } from './data/loaders';
@@ -34,7 +35,7 @@ interface Ctx {
   restore: (plan: RestorePlan, mode: 'merge' | 'replace') => Promise<void>;
   update: (fn: (p: Profile) => void) => void;
   /** XP & stats for an answer — to the active profile, or to `profileId` (one-phone duels). */
-  recordAnswer: (q: Question, correct: boolean, streak: number, timeRatio?: number, profileId?: string) => AnswerResult;
+  recordAnswer: (q: Question, correct: boolean, streak: number, timeRatio?: number, profileId?: string, opts?: { joker?: boolean }) => AnswerResult;
   stamp: (iso3s: string[], mode: Profile['stamps'][string]['mode']) => string[];
   /** XP for a game outside quizzes (road bingo), to the active profile or `profileId`. */
   addXp: (xp: number, profileId?: string) => void;
@@ -135,8 +136,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((fn: (p: Profile) => void) => { mutate(fn); }, [mutate]);
 
-  const recordAnswer = useCallback((q: Question, correct: boolean, streak: number, timeRatio?: number, profileId?: string): AnswerResult => {
-    const xp = xpForAnswer(q, correct, streak, timeRatio);
+  const recordAnswer = useCallback((q: Question, correct: boolean, streak: number, timeRatio?: number, profileId?: string, opts?: { joker?: boolean }): AnswerResult => {
+    const base = xpForAnswer(q, correct, streak, timeRatio);
+    const xp = opts?.joker && correct ? jokerXp(base) : base;
     let before = 0, after = 0;
     const { next, earned } = mutate((p) => {
       before = levelFromXp(p.xp).level;

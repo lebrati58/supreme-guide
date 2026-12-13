@@ -131,5 +131,5 @@ export default function QuizScreen({ type, query }: { type: string; query: URLSe
       </div>
     );
   }
-  return <div className="page"><Quiz key={round} questions={setup.qs} title={setup.title} onFinish={finish} learn={type === 'learn'} stopOnWrong={type === 'survival'} /></div>;
+  return <div className="page"><Quiz key={round} questions={setup.qs} title={setup.title} onFinish={finish} learn={type === 'learn'} stopOnWrong={type === 'survival'} joker={!['daily', 'survival', 'learn'].includes(type)} /></div>;
 }
