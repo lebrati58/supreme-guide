@@ -8,7 +8,7 @@ import { fmtNum, t, tn } from '../i18n';
 import { regionLabel } from '../i18n/content';
 
 export default function Play() {
-  const { profile, profiles } = useApp();
+  const { profile, profiles, game } = useApp();
   const lvl = levelFromXp(profile.xp).level;
   const [copied, setCopied] = useState(false);
   const challengeLink = () => {
@@ -60,6 +60,8 @@ export default function Play() {
           {tile('/quiz/blitz', '⚡', t('play.blitz'), t('play.blitzSub'))}
           {tile('/quiz/map', '📍', t('play.map'), t('play.mapSub'))}
           {tile('/quiz/timeline', '⏳', t('play.timeline'), t('play.timelineSub'))}
+          {tile('/quiz/capitals', '🏙️', t('play.capitals'), t('play.capitalsSub'))}
+          {game.flagsOk && tile('/quiz/flags', '🚩', t('play.flags'), t('play.flagsSub'))}
           {tile('/quiz/landmarks', '🏛️', t('play.landmarks'), t('play.landmarksSub'))}
           {tile('/quiz/photos', '📷', t('play.photos'), t('play.photosSub'))}
           {tile('/quiz/topics', '🧠', t('play.topics'), t('play.topicsSub'))}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.0 — 2026-12-16
+### Added
+- **🚩 Flags** and **🏙️ Capitals** on the Play screen: a 10-question round each. Flags asks which country a flag belongs to (the tile is hidden where the device cannot show flag emoji, as on Windows). Capitals mixes "capital of …?" and "city → country" questions. Both use the same verified, sourced questions as the rest of the game, follow the usual scoring, mistakes review and 50/50 joker, work offline, and are available in all 10 languages.
+
 ## 1.24.0 — 2026-12-13
 ### Added
 - **🃏 Joker 50/50**, once per game: on a question with 4 or more choices, it removes wrong answers so that only the right one and one wrong one remain; the right answer then earns half the XP. Offered in solo games (quick game, themes, blitz, map, timeline, review, trip quizzes); never on true/false, nor in the Daily challenge, Survival, Learn mode, duels or live games. Works offline, in all 10 languages.
