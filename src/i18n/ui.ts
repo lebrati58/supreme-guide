@@ -863,6 +863,8 @@ export const UI: Record<string, string> = {
 
   // quiz screen
   'qs.daily': '📅 Daily challenge · {date}',
+  'qs.flags': '🚩 Flags',
+  'qs.capitals': '🏙️ Capitals',
   'qs.blitz': '⚡ Blitz',
   'qs.map': '📍 Map master',
   'qs.timeline': '⏳ Time traveller',
@@ -888,6 +890,10 @@ export const UI: Record<string, string> = {
   'play.mascot': 'Pick your poison. I mean… your challenge.',
   'play.dailyDone': 'Done today ✓',
   'play.blitz': 'Blitz',
+  'play.flags': 'Flags',
+  'play.flagsSub': '10 flags: which country is it?',
+  'play.capitals': 'Capitals',
+  'play.capitalsSub': '10 questions: capital cities, both ways',
   'play.blitzSub': '10 quick questions · 10 s each · time bonus',
   'play.quick': 'Quick world quiz',
   'play.quickSub': '8 mixed questions from everywhere',

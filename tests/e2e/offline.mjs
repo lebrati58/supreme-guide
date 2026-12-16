@@ -320,6 +320,22 @@ async function run(name, ctxOpts) {
   }
   jk && jk.left === 2 && jk.right === 1 && !jk.again && !jk.over ? ok('joker 50/50: two answers left, once per game (offline)') : fail(`joker 50/50 wrong (${JSON.stringify(jk)})`);
 
+  // Flags and Capitals modes: a tile on Play, one question answered offline, the result screen reached.
+  await page.goto(`${BASE}#/play`);
+  await page.waitForSelector('button:has-text("➕"), a.tile', { timeout: 10000 }).catch(() => {});
+  if (await page.locator('button:has-text("➕")').count()) await page.locator('button:has-text("➕")').first().click();
+  const hasCap = await page.waitForSelector('a.tile[href="#/quiz/capitals"]', { timeout: 5000 }).then(() => true, () => false);
+  await page.goto(`${BASE}#/quiz/capitals`);
+  await page.waitForSelector('.question-card', { timeout: 15000 });
+  for (let i = 0; i < 10; i++) {
+    if (await page.$('.big-score')) break;
+    await page.click('.answer >> nth=0');
+    await page.waitForSelector('.feedback');
+    await page.click('.feedback .btn');
+  }
+  await page.waitForSelector('.big-score', { timeout: 10000 });
+  hasCap ? ok('capitals quiz played offline (10 questions, result shown)') : fail('capitals tile missing on Play');
+
   // Parents' corner: a kid profile over today's limit gets a friendly pause; Road bingo stays open;
   // the parent code grants 15 more minutes. (State written straight into the phone's storage.)
   if (name === 'mobile') {
