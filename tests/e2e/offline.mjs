@@ -274,6 +274,16 @@ async function run(name, ctxOpts) {
   await page.click('[data-text-size="normal"]');
   await page.waitForFunction(() => !document.documentElement.dataset.text);
 
+  // Touch targets: chips and link buttons are at least 44 px high (Apple / Google guidance), on the profile screen.
+  await page.goto(`${BASE}#/profile`);
+  await page.waitForSelector('.chip', { timeout: 10000 });
+  const tt = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('.chip, .link-btn')].filter((e) => e.offsetParent !== null);
+    const small = els.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent || '').trim().slice(0, 24));
+    return { n: els.length, small, over: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+  tt.n > 0 && tt.small.length === 0 && !tt.over ? ok(`touch targets: ${tt.n} chips/links, all at least 44 px high`) : fail(`touch targets too small or overflow (${JSON.stringify(tt)})`);
+
   // Curiosity notebook: keep a fact with ☆ after an answer, find it in the notebook offline, remove it.
   await page.goto(`${BASE}#/quiz/quick`);
   await page.waitForSelector('.question-card', { timeout: 15000 });

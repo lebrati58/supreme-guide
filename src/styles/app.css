@@ -148,9 +148,9 @@ p { line-height: 1.5; }
 .btn.red { --c1: #ff8d90; --c2: #ff5a5f; --c3: #b91c1c; --fg: #fff; }
 .btn.ghost { --c1: rgba(255,255,255,.16); --c2: rgba(255,255,255,.08); --c3: rgba(0,0,0,.35); --fg: var(--text); }
 .btn.big { min-height: 64px; font-size: calc(24px * var(--ts)); padding: 14px 30px; border-radius: 20px; }
-.btn.small { min-height: 38px; font-size: calc(15px * var(--ts)); padding: 8px 14px; border-radius: 12px; box-shadow: 0 4px 0 var(--c3), inset 0 2px 0 rgba(255,255,255,.4); }
+.btn.small { min-height: 44px; font-size: calc(15px * var(--ts)); padding: 8px 14px; border-radius: 12px; box-shadow: 0 4px 0 var(--c3), inset 0 2px 0 rgba(255,255,255,.4); }
 .btn.block { width: 100%; }
-.link-btn { background: none; border: 0; color: var(--gold-1); font-weight: 800; cursor: pointer; padding: 6px; text-decoration: underline; }
+.link-btn { background: none; border: 0; color: var(--gold-1); font-weight: 800; cursor: pointer; padding: 6px 10px; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ------------------------------------------------------------ cards */
 .card {
@@ -344,7 +344,7 @@ p { line-height: 1.5; }
 .suggest button:hover, .suggest button:focus { background: #eef3ff; }
 .suggest small { color: var(--ink-2); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { padding: 8px 12px; border-radius: 999px; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: var(--text); font-weight: 800; cursor: pointer; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: var(--text); font-weight: 800; cursor: pointer; }
 .chip.on { background: var(--gold-1); color: var(--ink); border-color: var(--gold-1); }
 /* On the light gold trip “stage” card, ghost buttons and chips use the card’s ink (they were white on gold). */
 .card.gold .btn.ghost { --c1: rgba(18,32,63,.08); --c2: rgba(18,32,63,.04); --c3: rgba(18,32,63,.25); --fg: var(--ink); }
@@ -595,7 +595,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 
 /* Curiosity notebook */
 .fav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.fav-btn { font-size: calc(14px * var(--ts)); padding: 6px 12px; }
+.fav-btn { font-size: calc(14px * var(--ts)); padding: 6px 12px; min-height: 44px; }
 .fav-card b { overflow-wrap: anywhere; }
 
 /* Joker 50/50 */
