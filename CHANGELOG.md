@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.0 — 2026-12-21
+### Changed
+- **👆 Easier to tap**: the small buttons (choice chips such as the language, text size and interests pickers, the link-style buttons such as Skip or Review, the ☆ Keep button and the small action buttons) are now at least 44 px high, the size recommended by Apple and Google. Their look is unchanged, and the layout was checked on the smallest iPhone in all 10 languages, at normal and extra large text size.
+
 ## 1.25.0 — 2026-12-16
 ### Added
 - **🚩 Flags** and **🏙️ Capitals** on the Play screen: a 10-question round each. Flags asks which country a flag belongs to (the tile is hidden where the device cannot show flag emoji, as on Windows). Capitals mixes "capital of …?" and "city → country" questions. Both use the same verified, sourced questions as the rest of the game, follow the usual scoring, mistakes review and 50/50 joker, work offline, and are available in all 10 languages.
