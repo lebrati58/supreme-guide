@@ -14,6 +14,7 @@ import { countryName, curatedQuestions, regionLabel } from '../i18n/content';
 import { shuffle } from '../game/rng';
 import type { Question } from '../types';
 import { useLandmarkPhotos } from '../data/photos';
+import { logGame } from '../game/journal';
 
 /** Saved mistakes, re-translated when they come from the hand-written banks (ids are stable). */
 function reviewQuestions(saved: Question[], rnd: () => number): Question[] {
@@ -88,6 +89,8 @@ export default function QuizScreen({ type, query }: { type: string; query: URLSe
       const stars = r.correct >= r.total ? 3 : r.correct >= r.total * 0.75 ? 2 : r.correct >= r.total * 0.5 ? 1 : 0;
       update((p) => { p.tourStars[region] = Math.max(p.tourStars[region] ?? 0, stars); });
     }
+    const qs = query.toString();
+    update((p) => { logGame(p, { at: Date.now(), path: `/quiz/${type}${qs ? `?${qs}` : ''}`, title: setup.title, correct: r.correct, total: r.total, xp: r.xp }); });
     // Stamp countries the player answered correctly about (quiz stamps).
     const iso = setup.qs.filter((q) => r.answers.find((a) => a.id === q.id && a.correct)).flatMap((q) => q.countries?.slice(0, 1) ?? []);
     if (iso.length) stamp([...new Set(iso)], 'quiz');

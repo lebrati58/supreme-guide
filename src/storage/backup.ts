@@ -2,6 +2,7 @@ import { STICKERS } from '../content/kids';
 import type { Profile } from '../game/progression';
 import { MAX_MISTAKES } from '../game/progression';
 import { MAX_FAVORITES } from '../game/favorites';
+import { MAX_GAMES, type GameLog } from '../game/journal';
 import { MODES, type Question, type Trip } from '../types';
 
 /**
@@ -46,6 +47,15 @@ function cleanQuestion(x: unknown): Question | null {
   return q;
 }
 
+/** Game journal lines: only app routes (starting with /) are kept, so no outside link can come back. */
+function cleanGames(x: unknown): GameLog[] {
+  if (!Array.isArray(x)) return [];
+  return x.slice(0, MAX_GAMES).map((g): GameLog | null => {
+    if (!isObj(g) || typeof g.path !== 'string' || !/^\/[\w/\-?=&%.]*$/.test(g.path)) return null;
+    return { at: num(g.at), path: g.path.slice(0, 200), title: str(g.title, 200, '?'), correct: num(g.correct, 0, 1e4), total: num(g.total, 0, 1e4), xp: num(g.xp, 0, 1e9) };
+  }).filter((g): g is GameLog => !!g);
+}
+
 function cleanProfile(x: unknown): Profile | null {
   if (!isObj(x) || typeof x.id !== 'string' || typeof x.name !== 'string') return null;
   const s = isObj(x.stats) ? x.stats : {};
@@ -76,6 +86,7 @@ function cleanProfile(x: unknown): Profile | null {
     p.favorites = x.favorites.slice(0, MAX_FAVORITES).map((f) => (isObj(f) ? { q: cleanQuestion(f.q), at: num(f.at) } : null))
       .filter((f): f is { q: Question; at: number } => !!f?.q);
   }
+  if (Array.isArray(x.games)) p.games = cleanGames(x.games);
   if (isObj(x.years)) p.years = record(x.years, (v) => (isObj(v) ? { answered: num(v.answered), correct: num(v.correct) } : undefined), 200);
   if (isObj(x.records)) p.records = { survival: num(x.records.survival), memoryPerfect: num(x.records.memoryPerfect) };
   if (Array.isArray(x.stickers)) p.stickers = x.stickers.filter((s): s is string => typeof s === 'string' && STICKERS.includes(s)).filter((s, i, a) => a.indexOf(s) === i);
@@ -161,6 +172,11 @@ export function mergeProfile(local: Profile, incoming: Profile): Profile {
   const favorites = [...(local.favorites ?? []), ...(incoming.favorites ?? [])].sort((a, b) => b.at - a.at)
     .filter((f) => (favIds.has(f.q.id) ? false : (favIds.add(f.q.id), true))).slice(0, MAX_FAVORITES);
   if (favorites.length) p.favorites = favorites;
+  const gameKey = (g: GameLog) => `${g.at}|${g.path}`;
+  const gameSeen = new Set<string>();
+  const games = [...(local.games ?? []), ...(incoming.games ?? [])].sort((a, b) => b.at - a.at)
+    .filter((g) => (gameSeen.has(gameKey(g)) ? false : (gameSeen.add(gameKey(g)), true))).slice(0, MAX_GAMES);
+  if (games.length) p.games = games;
   const years = { ...(local.years ?? {}) };
   for (const [y, v] of Object.entries(incoming.years ?? {})) years[y] = (years[y]?.answered ?? -1) >= v.answered ? years[y] : v;
   if (Object.keys(years).length) p.years = years;
