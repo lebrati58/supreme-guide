@@ -6,7 +6,7 @@ import { MODE_META } from '../transport/trips';
 import { href } from '../router';
 import { recapYear } from '../game/recap';
 import { XPBar } from '../components/Bits';
-import { fmtDate, t, tc } from '../i18n';
+import { fmtDate, fmtNum, t, tc } from '../i18n';
 import { countryName, regionLabel } from '../i18n/content';
 
 export default function Passport() {
@@ -63,6 +63,18 @@ export default function Passport() {
           </div>
         ))}
       </div>
+      <section className="card stack">
+        <h3 style={{ margin: 0 }}>📒 {t('games.title')}</h3>
+        {(profile.games ?? []).length === 0 && <p className="small dim" style={{ margin: 0 }}>{t('games.empty')}</p>}
+        {(profile.games ?? []).map((g) => (
+          <a key={`${g.at}-${g.path}`} className="game-row" href={href(g.path)} data-game-log>
+            <span className="small dim">{fmtDate(g.at, { day: 'numeric', month: 'short' })}</span>
+            <b>{g.title}</b>
+            <span>{fmtNum(g.correct)}/{fmtNum(g.total)}</span>
+            <span className="small">+{fmtNum(g.xp)} {t('games.xp')}</span>
+          </a>
+        ))}
+      </section>
       <div className="card">
         <h3>{t('passport.stats')}</h3>
         <div className="stat-row">

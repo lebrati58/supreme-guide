@@ -274,6 +274,12 @@ async function run(name, ctxOpts) {
   await page.click('[data-text-size="normal"]');
   await page.waitForFunction(() => !document.documentElement.dataset.text);
 
+  // My recent games: the games just played show on the passport, and a line opens the same game again.
+  await page.goto(`${BASE}#/passport`);
+  await page.waitForSelector('[data-game-log]', { timeout: 10000 }).catch(() => {});
+  const gl = await page.$$eval('[data-game-log]', (els) => els.map((e) => e.getAttribute('href')));
+  gl.length > 0 && gl[0].startsWith('#/quiz/') ? ok(`my recent games: ${gl.length} game(s) listed, offline`) : fail('my recent games missing');
+
   // Touch targets: chips and link buttons are at least 44 px high (Apple / Google guidance), on the profile screen.
   await page.goto(`${BASE}#/profile`);
   await page.waitForSelector('.chip', { timeout: 10000 });

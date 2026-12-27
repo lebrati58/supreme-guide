@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.0 — 2026-12-27
+### Added
+- **📒 My recent games** (Passport): the last 20 finished quizzes, most recent first, with the date, the game, the score and the XP earned. A line opens the same game again. Kept on this phone, works in airplane mode, in all 10 languages. Backups and phone-to-phone transfers carry the journal; a restored line only keeps links to the app's own screens.
+
 ## 1.26.0 — 2026-12-21
 ### Changed
 - **👆 Easier to tap**: the small buttons (choice chips such as the language, text size and interests pickers, the link-style buttons such as Skip or Review, the ☆ Keep button and the small action buttons) are now at least 44 px high, the size recommended by Apple and Google. Their look is unchanged, and the layout was checked on the smallest iPhone in all 10 languages, at normal and extra large text size.

@@ -1,3 +1,4 @@
+import type { GameLog } from './journal';
 import { todayKey } from './rng';
 import type { ThemePref } from './theme';
 import type { Domain } from '../content/knowledge';
@@ -34,6 +35,8 @@ export interface Profile {
   years?: Record<string, { answered: number; correct: number }>;
   /** “Curiosity notebook” (v1.23): facts kept with ☆, most recent first. */
   favorites?: { q: Question; at: number }[];
+  /** “My recent games” (v1.27): the last finished quizzes, most recent first. */
+  games?: GameLog[];
 }
 
 /** Profile avatars (also offered at first launch). */
